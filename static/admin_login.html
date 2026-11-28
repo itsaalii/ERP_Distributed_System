@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login Admin — Sistem ERP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: { cream: '#faf7f2', sand: '#efe7dc', line: '#e4d9cb', coffee: { 50:'#f6f0ea', 100:'#ebdfd2', 500:'#8b6446', 600:'#74503a', 700:'#5e4130', 800:'#46301f' } }
+    } } }
+  </script>
+  <style>
+    input:focus { outline: none; border-color: #8b6446; box-shadow: 0 0 0 2px #ebdfd2; }
+  </style>
+</head>
+<body class="bg-cream text-stone-800 min-h-screen flex items-center justify-center p-4">
+  <main class="w-full max-w-sm bg-white border border-line rounded-lg p-6">
+    <div class="pb-4 mb-5 border-b border-line">
+      <h1 class="text-lg font-semibold text-coffee-800">Login Admin</h1>
+      <p class="text-sm text-stone-500 mt-0.5">Masukkan password untuk mengakses Gudang &amp; Manajemen.</p>
+    </div>
+
+    <form id="loginForm" class="space-y-4">
+      <label class="block text-sm">
+        <span class="text-stone-600">Password</span>
+        <input id="pwd" type="password" autocomplete="current-password" required autofocus
+          class="mt-1 w-full rounded-md border border-line bg-white px-3 py-2 text-sm" />
+      </label>
+      <div id="err" class="hidden p-3 rounded-md text-sm bg-red-50 border border-red-200 text-red-800"></div>
+      <button type="submit"
+        class="w-full px-4 py-2 rounded-md text-sm font-medium text-white bg-coffee-600 hover:bg-coffee-700 transition-colors">
+        Masuk
+      </button>
+    </form>
+
+    <div class="mt-5 pt-4 border-t border-line text-center">
+      <a href="/" class="text-xs font-medium text-coffee-600 hover:text-coffee-800 hover:underline">&larr; Kembali ke Penjualan &amp; Layanan</a>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const pwd = document.getElementById('pwd');
+    const err = document.getElementById('err');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.classList.add('hidden');
+      try {
+        const r = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pwd.value }),
+        });
+        const res = await r.json();
+        if (res.status === 'success') {
+          window.location.href = '/admin';
+          return;
+        }
+        err.textContent = res.pesan || 'Password salah.';
+      } catch {
+        err.textContent = 'Gagal menghubungi server.';
+      }
+      err.classList.remove('hidden');
+      pwd.select();
+    });
+  </script>
+</body>
+</html>
