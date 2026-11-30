@@ -24,8 +24,8 @@ _ALL_LOCAL = os.environ.get("ERP_ALL_LOCAL", "0") == "1"
 DEFAULT_HOSTS = {
     1: "192.168.18.31",   
     2: "192.168.18.216",  
-    3: "192.168.18.31",   # IP LAN PC 3 (Node 3)
-    4: "192.168.18.31",   # <-- GANTI dengan IP LAN PC 4 (Node 4)
+    3: "192.168.18.31",   
+    4: "192.168.18.27",   
 }
 
 
