@@ -14,8 +14,8 @@ from urllib.parse import parse_qs, urlparse
 
 if __name__ == "__main__":
     _p = argparse.ArgumentParser(description="Web UI Gateway ERP (P2P Failover)")
-    _p.add_argument("--preferred-node", type=int, default=0, choices=[0, 1, 2, 3], help="Node prioritas (1-3)")
-    _p.add_argument("--hosts", type=str, default="", help="Override IP 3 node, mis. IP1,IP2,IP3")
+    _p.add_argument("--preferred-node", type=int, default=0, choices=[0, 1, 2, 3, 4], help="Node prioritas (1-4)")
+    _p.add_argument("--hosts", type=str, default="", help="Override IP 4 node, mis. IP1,IP2,IP3,IP4")
     _args = _p.parse_args()
     if _args.hosts:
         os.environ["ERP_HOSTS"] = _args.hosts

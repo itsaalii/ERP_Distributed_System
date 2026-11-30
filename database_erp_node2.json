@@ -1,10 +1,10 @@
 {
-    "version": 9,
+    "version": 12,
     "inventaris": {
         "BRG001": {
             "nama": "Laptop Asus ROG",
             "harga": 4000,
-            "stok": 25
+            "stok": 19
         },
         "BRG002": {
             "nama": "Mouse Wireless",
@@ -62,6 +62,30 @@
             "nama_barang": "Laptop Asus ROG",
             "qty": 20,
             "total_harga": 1600
+        },
+        {
+            "id_transaksi": "TRX-800C627F",
+            "waktu": "2026-11-28 19:55:21",
+            "id_barang": "BRG001",
+            "nama_barang": "Laptop Asus ROG",
+            "qty": 2,
+            "total_harga": 8000
+        },
+        {
+            "id_transaksi": "TRX-8C74D1A3",
+            "waktu": "2026-11-28 19:55:43",
+            "id_barang": "BRG001",
+            "nama_barang": "Laptop Asus ROG",
+            "qty": 2,
+            "total_harga": 8000
+        },
+        {
+            "id_transaksi": "TRX-732CA9F8",
+            "waktu": "2026-11-28 19:56:31",
+            "id_barang": "BRG001",
+            "nama_barang": "Laptop Asus ROG",
+            "qty": 2,
+            "total_harga": 8000
         }
     ]
 }

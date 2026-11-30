@@ -40,40 +40,42 @@ def main():
     procs = {}
     env = os.environ.copy()
     try:
-        for nid in (1, 2, 3):
+        node_ids = [n["id"] for n in NODES]
+        for nid in node_ids:
             procs[nid] = subprocess.Popen(
                 [sys.executable, "server_hybrid.py", "--node", str(nid)],
                 env=env,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
-        wait_until_ports_up([1, 2, 3])
+        wait_until_ports_up(node_ids)
         time.sleep(1.8)
 
-        # 1. Uji 3 request pembelian bersamaan ke 3 node berbeda (stok awal BRG001 = 5, masing-masing minta 4)
-        barrier = threading.Barrier(3)
+        # 1. Uji 4 request pembelian bersamaan ke 4 node berbeda (stok awal BRG001 = 5, masing-masing minta 4)
+        barrier = threading.Barrier(len(node_ids))
 
         def buy_from_node(nid):
             node = get_node(nid)
             barrier.wait(timeout=5)
             return tcp_rpc_node(node, "catat_transaksi", ("BRG001", 4))
 
-        with ThreadPoolExecutor(max_workers=3) as pool:
-            results = list(pool.map(buy_from_node, [1, 2, 3]))
+        with ThreadPoolExecutor(max_workers=len(node_ids)) as pool:
+            results = list(pool.map(buy_from_node, node_ids))
 
         successes = [r for r in results if r["status"] == "success"]
         failures = [r for r in results if r["status"] == "error"]
         assert len(successes) == 1, f"Seharusnya tepat 1 sukses, hasil: {results}"
-        assert len(failures) == 2, f"Seharusnya tepat 2 gagal, hasil: {results}"
+        assert len(failures) == len(node_ids) - 1, f"Seharusnya tepat {len(node_ids) - 1} gagal, hasil: {results}"
         assert all("node_id" in r and "lamport_clock" in r for r in results), f"Metadata Lamport hilang: {results}"
-        print(f"[PASS] Concurrency Lamport 3-node: 1 transaksi sukses (Node {successes[0]['node_id']}, LC={successes[0]['lamport_clock']}), 2 ditolak.")
+        print(f"[PASS] Concurrency Lamport {len(node_ids)}-node: 1 transaksi sukses (Node {successes[0]['node_id']}, LC={successes[0]['lamport_clock']}), {len(failures)} ditolak.")
 
-        # Cek konsistensi stok di ketiga node
+        # Cek konsistensi stok di keempat node
         stocks = {}
-        for nid in (1, 2, 3):
+        for nid in node_ids:
             res = tcp_rpc_node(get_node(nid), "cari_barang", ("BRG001",))
             stocks[nid] = res["data"][0]["stok"]
-        assert stocks == {1: 1, 2: 1, 3: 1}, f"Stok tidak sinkron antar node: {stocks}"
+        expected_stocks = {nid: 1 for nid in node_ids}
+        assert stocks == expected_stocks, f"Stok tidak sinkron antar node: {stocks}"
         print(f"[PASS] Replikasi state konsisten di semua node: {stocks}")
 
         # 2. Uji validasi input negatif
@@ -98,9 +100,10 @@ def main():
         rest_res, served_rest = rest_failover("/api/laporan")
         assert rest_res["status"] == "success" and served_rest["id"] == 2
 
-        n3_stok = tcp_rpc_node(get_node(3), "cari_barang", ("BRG001",))["data"][0]["stok"]
-        assert n3_stok == 10, f"Node 3 seharusnya stok=10, dapat {n3_stok}"
-        print("[PASS] Failover otomatis Node 1 -> Node 2 (RPC, RMI, REST) & replikasi ke Node 3 sukses.")
+        for nid in (3, 4):
+            peer_stok = tcp_rpc_node(get_node(nid), "cari_barang", ("BRG001",))["data"][0]["stok"]
+            assert peer_stok == 10, f"Node {nid} seharusnya stok=10, dapat {peer_stok}"
+        print("[PASS] Failover otomatis Node 1 -> Node 2 (RPC, RMI, REST) & replikasi ke Node 3 & Node 4 sukses.")
 
         # 4. Uji Recovery: hidupkan kembali Node 1, pastikan sinkron ke stok terbaru (10)
         procs[1] = subprocess.Popen(

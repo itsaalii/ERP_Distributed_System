@@ -16,15 +16,16 @@ _DB_DIR = os.environ.get("ERP_DB_DIR", "")
 _ALL_LOCAL = os.environ.get("ERP_ALL_LOCAL", "0") == "1"
 
 # ==============================================================================
-# KONFIGURASI IP CLUSTER (3 PC BERBEDA DI JARINGAN LOKAL / LAN)
-# Pastikan file ini IDENTIK di PC 1, PC 2, dan PC 3!
+# KONFIGURASI IP CLUSTER (4 PC BERBEDA DI JARINGAN LOKAL / LAN)
+# Pastikan file ini IDENTIK di PC 1, PC 2, PC 3, dan PC 4!
 # Gunakan IPv4 LAN masing-masing PC (cek lewat: ipconfig), JANGAN gunakan 127.0.0.1
 # jika server dijalankan di PC yang berbeda.
 # ==============================================================================
 DEFAULT_HOSTS = {
-    1: "172.16.15.200",   # IP LAN PC 1 (Node 1)
-    2: "127.0.0.1",       # <-- GANTI dengan IP LAN PC 2 (Node 2)
-    3: "172.16.11.253",   # IP LAN PC 3 (Node 3)
+    1: "192.168.18.31",   
+    2: "192.168.18.216",  
+    3: "192.168.18.31",   # IP LAN PC 3 (Node 3)
+    4: "192.168.18.31",   # <-- GANTI dengan IP LAN PC 4 (Node 4)
 }
 
 
@@ -41,32 +42,15 @@ def _resolve_host(node_id: int) -> str:
 
 NODES = [
     {
-        "id": 1,
-        "host": _resolve_host(1),
-        "rpc_port": 9090 + _PORT_OFFSET,
-        "rmi_port": 8000 + _PORT_OFFSET,
-        "rest_port": 5000 + _PORT_OFFSET,
-        "p2p_port": 7001 + _PORT_OFFSET,
-        "db_file": os.path.join(_DB_DIR, "database_erp_node1.json") if _DB_DIR else "database_erp_node1.json",
-    },
-    {
-        "id": 2,
-        "host": _resolve_host(2),
-        "rpc_port": 9091 + _PORT_OFFSET,
-        "rmi_port": 8001 + _PORT_OFFSET,
-        "rest_port": 5001 + _PORT_OFFSET,
-        "p2p_port": 7002 + _PORT_OFFSET,
-        "db_file": os.path.join(_DB_DIR, "database_erp_node2.json") if _DB_DIR else "database_erp_node2.json",
-    },
-    {
-        "id": 3,
-        "host": _resolve_host(3),
-        "rpc_port": 9092 + _PORT_OFFSET,
-        "rmi_port": 8002 + _PORT_OFFSET,
-        "rest_port": 5002 + _PORT_OFFSET,
-        "p2p_port": 7003 + _PORT_OFFSET,
-        "db_file": os.path.join(_DB_DIR, "database_erp_node3.json") if _DB_DIR else "database_erp_node3.json",
-    },
+        "id": node_id,
+        "host": _resolve_host(node_id),
+        "rpc_port": 9090 + (node_id - 1) + _PORT_OFFSET,
+        "rmi_port": 8000 + (node_id - 1) + _PORT_OFFSET,
+        "rest_port": 5000 + (node_id - 1) + _PORT_OFFSET,
+        "p2p_port": 7001 + (node_id - 1) + _PORT_OFFSET,
+        "db_file": os.path.join(_DB_DIR, f"database_erp_node{node_id}.json") if _DB_DIR else f"database_erp_node{node_id}.json",
+    }
+    for node_id in sorted(DEFAULT_HOSTS)
 ]
 
 _LAST_NODE_LOCK = threading.Lock()

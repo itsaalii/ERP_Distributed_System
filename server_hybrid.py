@@ -144,12 +144,12 @@ def start_node(node_id: int):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Hybrid Multi-Protocol P2P ERP Server (Lamport)")
-    parser.add_argument("--node", type=int, default=1, choices=[1, 2, 3], help="ID Node P2P (1, 2, atau 3)")
+    parser.add_argument("--node", type=int, default=1, choices=[1, 2, 3, 4], help="ID Node P2P (1, 2, 3, atau 4)")
     parser.add_argument(
         "--hosts",
         type=str,
         default="",
-        help="Opsional override IP 3 node dipisah koma, mis. 172.16.15.200,172.16.15.201,172.16.11.253",
+        help="Opsional override IP 4 node dipisah koma, mis. 172.16.15.200,172.16.15.201,172.16.11.253,172.16.11.254",
     )
     args = parser.parse_args()
     if args.hosts:

@@ -1,4 +1,4 @@
-"""Skrip diagnostik koneksi jaringan lokal (LAN) untuk cluster P2P 3 PC."""
+"""Skrip diagnostik koneksi jaringan lokal (LAN) untuk cluster P2P 4 PC."""
 import argparse
 import os
 import socket
@@ -22,7 +22,7 @@ def probe_port(host: str, port: int, timeout=2.0) -> str:
 
 def main():
     parser = argparse.ArgumentParser(description="Cek konektivitas LAN ke seluruh node cluster")
-    parser.add_argument("--hosts", type=str, default="", help="Opsional override IP 3 node, mis. IP1,IP2,IP3")
+    parser.add_argument("--hosts", type=str, default="", help="Opsional override IP 4 node, mis. IP1,IP2,IP3,IP4")
     args = parser.parse_args()
     if args.hosts:
         os.environ["ERP_HOSTS"] = args.hosts
@@ -30,7 +30,7 @@ def main():
     from cluster_config import NODES
 
     print("=" * 72)
-    print(" DIAGNOSTIK KONEKSI CLUSTER P2P (3 NODE / LAN)")
+    print(f" DIAGNOSTIK KONEKSI CLUSTER P2P ({len(NODES)} NODE / LAN)")
     print("=" * 72)
     for n in NODES:
         print(f"\nNode {n['id']} -> {n['host']}")
